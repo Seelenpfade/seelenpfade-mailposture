@@ -223,17 +223,24 @@ def check_bimi(domain: str) -> Check:
 
 
 def _smtp_rcpt_probe(mx_host: str, local: str, domain: str, timeout: float = 8.0) -> dict[str, Any]:
+    """Probe whether <local>@<domain> would accept mail.
+
+    Uses an empty MAIL FROM (the RFC-compliant null-sender used for bounces) so the
+    target's anti-spoofing checks on sender domains don't reject the probe before
+    it can evaluate the recipient.
+    """
     addr = f"{local}@{domain}"
     result: dict[str, Any] = {"address": addr, "mx": mx_host}
     try:
         with smtplib.SMTP(mx_host, 25, timeout=timeout) as s:
-            s.ehlo("mailposture.local")
+            ehlo_name = socket.getfqdn() or "mailposture.local"
+            s.ehlo(ehlo_name)
             try:
                 s.starttls(context=ssl.create_default_context())
-                s.ehlo("mailposture.local")
+                s.ehlo(ehlo_name)
             except smtplib.SMTPException:
                 pass
-            s.mail(f"probe@{socket.gethostname()}")
+            s.mail("")  # null sender — bypasses sender-domain checks
             code, msg = s.rcpt(addr)
             result["code"] = code
             result["message"] = msg.decode(errors="replace") if isinstance(msg, bytes) else str(msg)
