@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "seelenpfade-mailposture"
+version = "0.1.0"
+description = "Measure a domain's email-sending posture: DNS authentication, transport security, RFC mailbox reachability — reproducible, diffable, AI-readable"
+authors = [{ name = "XPollination" }]
+license = { text = "Apache-2.0" }
+requires-python = ">=3.10"
+dependencies = [
+  "dnspython>=2.4",
+  "requests>=2.31",
+]
+
+[project.scripts]
+mailposture = "mailposture.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
